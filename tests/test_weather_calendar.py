@@ -182,8 +182,12 @@ def test_word_clock_minute_33_uses_next_hour():
     assert THREE in at_33 and TWO not in at_33
 
 
-def test_list_view_runs_into_the_next_month(calendar_plugin):
-    start, end = calendar_plugin.get_view_range("listMonth", datetime(2026, 11, 29, 10), {})
+def test_list_view_can_run_into_the_next_month(calendar_plugin):
+    on = {"listNextMonth": "true"}
+    start, end = calendar_plugin.get_view_range("listMonth", datetime(2026, 11, 29, 10), on)
     assert (start, end) == (datetime(2026, 11, 29), datetime(2027, 1, 1))
-    start, end = calendar_plugin.get_view_range("listMonth", datetime(2026, 12, 27, 10), {})
+    start, end = calendar_plugin.get_view_range("listMonth", datetime(2026, 12, 27, 10), on)
     assert end == datetime(2027, 2, 1)
+    # off (and lists saved before the option): unchanged range
+    start, end = calendar_plugin.get_view_range("listMonth", datetime(2026, 11, 29, 10), {})
+    assert end == datetime(2027, 1, 3)

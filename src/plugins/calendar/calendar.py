@@ -66,7 +66,7 @@ class Calendar(BasePlugin):
             view = 'timeGrid'
 
         list_range = None
-        if view == 'listMonth':
+        if view == 'listMonth' and settings.get("listNextMonth") == "true":
             list_range = {"start": start.date().isoformat(), "end": end.date().isoformat()}
             view = 'list'
 
@@ -148,9 +148,12 @@ class Calendar(BasePlugin):
             start = datetime(current_dt.year, current_dt.month, 1) - timedelta(weeks=1)
             end = datetime(current_dt.year, current_dt.month, 1) + timedelta(weeks=6)
         elif view == "listMonth":
-            # rest of this month and all of the next one: near the end of the month
-            # the list goes on into the next month instead of showing a few days
-            end = self.month_start(start, 2)
+            if settings.get("listNextMonth") == "true":
+                # rest of this month and all of the next one: near the end of the month
+                # the list goes on into the next month instead of showing a few days
+                end = self.month_start(start, 2)
+            else:
+                end = start + timedelta(weeks=5)
         return start, end
 
     @staticmethod
