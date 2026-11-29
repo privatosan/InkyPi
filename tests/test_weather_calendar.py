@@ -180,3 +180,10 @@ def test_word_clock_minute_33_uses_next_hour():
     TWO, THREE = [6, 8], [5, 6]
     assert TWO in at_32 and THREE not in at_32
     assert THREE in at_33 and TWO not in at_33
+
+
+def test_list_view_runs_into_the_next_month(calendar_plugin):
+    start, end = calendar_plugin.get_view_range("listMonth", datetime(2026, 11, 29, 10), {})
+    assert (start, end) == (datetime(2026, 11, 29), datetime(2027, 1, 1))
+    start, end = calendar_plugin.get_view_range("listMonth", datetime(2026, 12, 27, 10), {})
+    assert end == datetime(2027, 2, 1)

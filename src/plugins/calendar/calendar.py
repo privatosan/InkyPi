@@ -65,8 +65,14 @@ class Calendar(BasePlugin):
         if view == 'timeGridWeek' and settings.get("displayPreviousDays") != "true":
             view = 'timeGrid'
 
+        list_range = None
+        if view == 'listMonth':
+            list_range = {"start": start.date().isoformat(), "end": end.date().isoformat()}
+            view = 'list'
+
         template_params = {
             "view": view,
+            "list_range": list_range,
             "events": events,
             "current_dt": current_dt.replace(minute=0, second=0, microsecond=0).isoformat(),
             "timezone": timezone,
@@ -142,8 +148,15 @@ class Calendar(BasePlugin):
             start = datetime(current_dt.year, current_dt.month, 1) - timedelta(weeks=1)
             end = datetime(current_dt.year, current_dt.month, 1) + timedelta(weeks=6)
         elif view == "listMonth":
-            end = start + timedelta(weeks=5)
+            # rest of this month and all of the next one: near the end of the month
+            # the list goes on into the next month instead of showing a few days
+            end = self.month_start(start, 2)
         return start, end
+
+    @staticmethod
+    def month_start(day, months_ahead):
+        month = day.month - 1 + months_ahead
+        return datetime(day.year + month // 12, month % 12 + 1, 1)
         
     @staticmethod
     def _normalize_date_values(cal):
