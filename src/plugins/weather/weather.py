@@ -109,6 +109,7 @@ class Weather(BasePlugin):
         timezone = device_config.get_config("timezone", default="America/New_York")
         time_format = device_config.get_config("time_format", default="12h")
         tz = pytz.timezone(timezone)
+        sensor_read = self._start_sensor_read(settings)
 
         try:
             if weather_provider == "OpenWeatherMap":
@@ -137,6 +138,7 @@ class Weather(BasePlugin):
             template_params['title'] = title
         except Exception as e:
             logger.error(f"{weather_provider} request failed: {str(e)}")
+            sensor_read.finish()
             raise RuntimeError(f"{weather_provider} request failure, please check logs.")
        
         dimensions = device_config.get_resolution()
@@ -144,6 +146,7 @@ class Weather(BasePlugin):
             dimensions = dimensions[::-1]
 
         template_params["plugin_settings"] = settings
+        template_params["sensors"] = sensor_read.finish()
         localize_template_params(template_params, settings.get("language"))
 
         # Add last refresh time
@@ -159,6 +162,13 @@ class Weather(BasePlugin):
         if not image:
             raise RuntimeError("Failed to take screenshot, please check logs.")
         return image
+
+    def _start_sensor_read(self, settings):
+        from plugins.weather.tuya_sensors import SensorRead
+
+        sensor_read = SensorRead(settings)
+        sensor_read.start()
+        return sensor_read
 
     def parse_weather_data(self, weather_data, aqi_data, tz, units, time_format, lat):
         current = weather_data.get("current")

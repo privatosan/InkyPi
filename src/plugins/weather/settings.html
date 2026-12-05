@@ -105,6 +105,13 @@
     </div>
 
     <div class="form-group">
+        <label class="form-label">Tuya BLE sensors</label>
+        <p>Shown on the forecast row. Temperature, humidity, and battery. Battery is red below 15%.</p>
+        <div id="sensorContainer"></div>
+        <button type="button" class="header-button" id="addSensor">+ Add sensor</button>
+    </div>
+
+    <div class="form-group">
         <label for="weatherTimeZone" class="form-label">Time Zone:</label>
         <select id="weatherTimeZone" name="weatherTimeZone" class="form-input">
             <option value="locationTimeZone">Use Location Time Zone</option>
@@ -367,5 +374,58 @@
         document.getElementById('weatherProvider').value = weatherProvider;
         document.querySelector(`input[name="titleSelection"][value="${selectedTitle}"]`).checked = true;
         updateTitleOptions(weatherProvider)
+
+        const sensorContainer = document.getElementById('sensorContainer');
+        const maxSensors = 4;
+
+        function sensorCount() {
+            return sensorContainer.querySelectorAll('.sensor-config').length;
+        }
+
+        function addSensor(sensor) {
+            if (sensorCount() >= maxSensors) return;
+            const block = document.createElement('div');
+            block.className = 'sensor-config form-group';
+            block.innerHTML = `
+                <div class="title-container form-group">
+                    <input name="sensorName[]" type="text" class="form-input" placeholder="Name">
+                    <button type="button" class="delete-button" title="Remove sensor">
+                        <img src="{{ url_for('static', filename='icons/remove.png') }}" alt="Remove sensor" class="action-icon">
+                    </button>
+                </div>
+                <input name="sensorAddress[]" type="text" class="form-input" placeholder="Bluetooth address">
+                <input name="sensorDeviceId[]" type="text" class="form-input" placeholder="Device ID">
+                <input name="sensorLocalKey[]" type="text" class="form-input" placeholder="Local key" autocomplete="off">
+                <input name="sensorUuid[]" type="text" class="form-input" placeholder="UUID">
+            `;
+            const values = sensor || {};
+            block.querySelector('[name="sensorName[]"]').value = values.name || '';
+            block.querySelector('[name="sensorAddress[]"]').value = values.address || '';
+            block.querySelector('[name="sensorDeviceId[]"]').value = values.deviceId || '';
+            block.querySelector('[name="sensorLocalKey[]"]').value = values.localKey || '';
+            block.querySelector('[name="sensorUuid[]"]').value = values.uuid || '';
+            block.querySelector('.delete-button').onclick = () => block.remove();
+            sensorContainer.appendChild(block);
+        }
+
+        document.getElementById('addSensor').onclick = () => addSensor();
+
+        if (loadPluginSettings) {
+            const names = pluginSettings['sensorName[]'] || [];
+            const addresses = pluginSettings['sensorAddress[]'] || [];
+            const deviceIds = pluginSettings['sensorDeviceId[]'] || [];
+            const localKeys = pluginSettings['sensorLocalKey[]'] || [];
+            const uuids = pluginSettings['sensorUuid[]'] || [];
+            const count = Math.max(names.length, addresses.length, deviceIds.length, localKeys.length, uuids.length);
+            for (let i = 0; i < Math.min(count, maxSensors); i++) {
+                addSensor({
+                    name: names[i] || '',
+                    address: addresses[i] || '',
+                    deviceId: deviceIds[i] || '',
+                    localKey: localKeys[i] || '',
+                    uuid: uuids[i] || '',
+                });
+            }
+        }
     });
 </script>

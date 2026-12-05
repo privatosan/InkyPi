@@ -172,7 +172,7 @@
   flex-direction: row;
   flex-wrap: nowrap;
   justify-content: space-evenly;
-  align-items: center;
+  align-items: stretch;
   width: 100%;
   gap: 1.5dvw;
   overflow: hidden;
@@ -180,6 +180,7 @@
 
 .forecast-day {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: center;
   padding: 1dvh 1vw;
@@ -223,6 +224,66 @@
   min-width: 0;
   height: 100%;
   font-size: min(3dvh, 2.5vw);
+}
+
+.sensor-values {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.8dvh;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sensor-primary,
+.sensor-battery {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35vw;
+  white-space: nowrap;
+  line-height: 1;
+  max-width: 100%;
+}
+
+.sensor-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25dvh;
+  max-width: 100%;
+}
+
+.sensor-primary {
+  font-size: min(4.2dvh, 3.2vw);
+  font-weight: 600;
+}
+
+.sensor-range {
+  font-size: min(2.2dvh, 1.7vw);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.sensor-battery {
+  flex: 1;
+  font-size: min(2.2dvh, 1.7vw);
+  font-weight: 500;
+}
+
+.sensor-symbol {
+  width: 0.95em;
+  height: 0.95em;
+  flex: 0 0 auto;
+}
+
+.battery-low {
+  color: #ff0000;
+  font-weight: bold;
 }
 
 .low .high {

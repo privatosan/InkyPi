@@ -16,3 +16,5 @@ cysystemd==2.0.5
 waitress==3.0.2
 feedparser==6.0.14
 astral>=3.1
+bleak>=3.0.0
+cryptography>=44.0.0
